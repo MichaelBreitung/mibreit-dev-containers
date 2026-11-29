@@ -12,6 +12,8 @@ services:
       - ..:/home/developer/develop
       # docker socket mount
       - /var/run/docker.sock:/var/run/docker.sock
+    security_opt:
+      - no-new-privileges:true
     extra_hosts:
       - "host.docker.internal:host-gateway"
     # variables such as OPENROUTER_API_KEY and OPENROUTER_BASE_URL (optional file)

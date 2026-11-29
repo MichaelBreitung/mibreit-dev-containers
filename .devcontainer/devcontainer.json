@@ -4,7 +4,7 @@
     "service": "mibreit-fullstack-dev",
     "workspaceFolder": "/home/developer/develop",
     "shutdownAction": "stopCompose",
-    "containerUser": "developer",
+    "remoteUser": "developer",
     "updateRemoteUserUID": true,
     "postStartCommand": "git config --global --add safe.directory ${containerWorkspaceFolder}",
     "customizations": {
