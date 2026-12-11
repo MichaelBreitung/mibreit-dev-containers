@@ -1,0 +1,22 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "openrouter/{env:OPENROUTER_MODEL}",
+  "agents": {
+    "title": {
+      "model": "openrouter/{env:OPENROUTER_MODEL}"
+    }
+  },
+  "providers": {
+    "openrouter": {
+      "env": ["OPENROUTER_API_KEY"],
+      "settings": {
+        "baseURL": "{env:OPENROUTER_URL}",
+        "apiKey": "{env:OPENROUTER_API_KEY}"
+      }
+    }
+  },
+  "policies": [
+    { "action": "provider.use", "resource": "*", "effect": "deny" },
+    { "action": "provider.use", "resource": "openrouter", "effect": "allow" }
+  ]
+}

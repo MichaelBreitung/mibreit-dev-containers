@@ -1,0 +1,91 @@
+# Local coding agent: OpenCode next to a dev container, with internet access and the project mounted.
+# The container is the outer boundary (non-root, no capabilities, no sudo); nono + Landlock limits which
+# mounted folders OpenCode may read or write. `opencode` on PATH is a wrapper that always starts nono.
+
+FROM ubuntu:24.04 AS fetch
+
+ARG VERSION=dev
+
+ARG DEBIAN_FRONTEND=noninteractive
+ARG NONO_VERSION=0.83.0
+ARG NONO_URL=https://github.com/nolabs-ai/nono/releases/download/v${NONO_VERSION}/nono-v${NONO_VERSION}-x86_64-unknown-linux-gnu.tar.gz
+# Update together with NONO_VERSION: a swapped sandbox must fail the build
+ARG NONO_SHA256=e3e659589a8cfc7676d228c7e0657288f86c8cee83dce3947c7debeccce45aab
+ARG OPENCODE_VERSION=2.5.0
+
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+
+RUN apt-get update && apt-get install -y --no-install-recommends curl tar gzip unzip && \
+  rm -rf /var/lib/apt/lists/*
+
+RUN mkdir -p /out /tmp/nono && \
+  curl -fsSL "$NONO_URL" -o /tmp/nono.tar.gz && \
+  echo "$NONO_SHA256  /tmp/nono.tar.gz" | sha256sum -c - && \
+  tar -xzf /tmp/nono.tar.gz -C /tmp/nono && \
+  find /tmp/nono -type f -name nono -exec install -m 0755 {} /out/nono \; && \
+  test -x /out/nono
+
+RUN curl -fsSL https://opencode.ai/v2/install | VERSION="$OPENCODE_VERSION" bash && \
+  find /root/.opencode -type f -name opencode -perm -u+x -exec install -m 0755 {} /out/opencode \; && \
+  /out/opencode --version | tee /dev/stderr | grep -qF "$OPENCODE_VERSION"
+
+FROM ubuntu:24.04
+
+ARG DEBIAN_FRONTEND=noninteractive
+ARG VERSION=dev
+
+LABEL version="${VERSION}"
+
+# Coding tools, including curl for the internet access this agent is meant to have. No sudo, no ssh:
+# git talks HTTPS. Add language toolchains the project needs here, not at runtime (no root later).
+RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends \
+  curl \
+  git \
+  ripgrep \
+  fd-find \
+  jq \
+  less \
+  file \
+  diffutils \
+  patch \
+  findutils \
+  gawk \
+  make \
+  unzip \
+  python3 \
+  python3-venv && \
+  ln -s /usr/bin/fdfind /usr/local/bin/fd && \
+  apt-get clean -y && \
+  rm -rf /var/lib/apt/lists/*
+
+# Layout: real binary on PATH, the sandbox is the entrypoint. The wrapper must
+# not be named `opencode`: it execs "$@", so `opencode` would resolve to itself and nest nono endlessly.
+COPY --from=fetch /out/nono /out/opencode /usr/local/bin/
+COPY --chmod=0755 opencode-sandboxed.sh /usr/local/bin/agent-entrypoint
+
+# OpenCode config: owned by root and read-only, so the agent cannot change it. Modes are set by chmod,
+# not COPY --chmod: that also gave the new folder 0444, and OpenCode then skipped the unreadable config
+# without a warning and found no model. OPENCODE_CONFIG points OpenCode at the file.
+COPY opencode.json /etc/opencode/opencode.json
+RUN chmod 0755 /etc/opencode && chmod 0444 /etc/opencode/opencode.json
+ENV OPENCODE_CONFIG=/etc/opencode/opencode.json 
+
+# Mounted files are owned by another uid (Windows host); without this, git refuses the repository
+RUN git config --system --add safe.directory '*'
+
+ENV USER=agent HOME=/home/agent
+RUN userdel -r ubuntu 2>/dev/null || true && \
+  groupadd -g 1000 $USER && \
+  useradd -d $HOME -s /bin/bash -m $USER -l -u 1000 -g 1000 && \
+  mkdir -p /workspace && chown $USER:$USER /workspace
+USER 1000:1000
+WORKDIR /workspace
+
+# Main process: OpenCode's server with web UI, inside nono through the entrypoint.
+# Must listen on 0.0.0.0 inside the container; compose publishes it on the host's loopback only.
+# The console attaches to the same server: `docker exec -it agent-container opencode attach http://localhost:4096`
+ENV OPENCODE_PORT=4096
+EXPOSE 4096
+ENTRYPOINT ["/usr/local/bin/agent-entrypoint"]
+CMD ["sh", "-c", "exec opencode serve --hostname 0.0.0.0 --port \"$OPENCODE_PORT\""]
+

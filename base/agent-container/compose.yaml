@@ -1,0 +1,36 @@
+# Local test harness for the agent image. The project is mounted from ./workspace to /workspace.
+services:
+  agent-container:
+    build:
+      context: .
+      dockerfile: Dockerfile.agents
+    image: ${AGENT_IMAGE:-mibreit/mibreit-agent-container:local}
+    container_name: ${AGENT_CONTAINER_NAME:-agent-container}
+    init: true
+    user: "1000:1000"
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      # exec: OpenCode is a Bun binary and unpacks its TUI library to /tmp, then maps it as code.
+      # Docker's default noexec breaks the TUI (`attach`). nosuid and nodev stay.
+      - /tmp:exec,nosuid,nodev
+    # Loopback only: the web UI gives full control over the agent, it must not be reachable from the network
+    ports:
+      - "127.0.0.1:${OPENCODE_WEB_PORT:-4096}:4096"
+    pids_limit: 512
+    mem_limit: 4g
+    volumes:
+      - ./workspace:/workspace
+      # OpenCode's login and sessions survive container rebuilds
+      - opencode-home:/home/agent
+    environment:
+      # Optional basic auth for the web UI and API; leave empty to run without
+      OPENCODE_SERVER_PASSWORD: ${OPENCODE_SERVER_PASSWORD:-open}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      OPENROUTER_MODEL: ${OPENROUTER_MODEL:-anthropic/claude-sonnet-4}
+      OPENROUTER_URL: ${OPENROUTER_URL:-https://openrouter.ai/api/v1}
+
+volumes:
+  opencode-home:
