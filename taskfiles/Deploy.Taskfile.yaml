@@ -28,7 +28,7 @@ tasks:
       vars: [VERSION]
     cmds:
       - task: _build
-        vars: { IMAGE: "{{.AGENTS_IMAGE}}", IMAGE_VERSION: "{{.VERSION}}", DOCKERFILE: agent-container/Dockerfile.agents }
+        vars: { IMAGE: "{{.AGENTS_IMAGE}}", IMAGE_VERSION: "{{.VERSION}}", DOCKERFILE: agent-container/Dockerfile.agents, BUILD_CONTEXT: agent-container }
 
   build:all:
     desc: "Build all images: task deploy:build:all FULLSTACK_VERSION=X.Y.Z WEB_VERSION=X.Y.Z AGENTS_VERSION=X.Y.Z"
@@ -40,7 +40,7 @@ tasks:
       - task: _build
         vars: { IMAGE: "{{.WEB_IMAGE}}", IMAGE_VERSION: "{{.WEB_VERSION}}", DOCKERFILE: Dockerfile.web }
       - task: _build
-        vars: { IMAGE: "{{.AGENTS_IMAGE}}", IMAGE_VERSION: "{{.AGENTS_VERSION}}", DOCKERFILE: agent-container/Dockerfile.agents }
+        vars: { IMAGE: "{{.AGENTS_IMAGE}}", IMAGE_VERSION: "{{.AGENTS_VERSION}}", DOCKERFILE: agent-container/Dockerfile.agents, BUILD_CONTEXT: agent-container }
 
   upload:fullstack:
     desc: "Push the fullstack image and move 'latest': task deploy:upload:fullstack VERSION=X.Y.Z"
@@ -84,7 +84,7 @@ tasks:
     requires:
       vars: [IMAGE, IMAGE_VERSION, DOCKERFILE]
     cmds:
-      - docker image build --build-arg VERSION={{.IMAGE_VERSION}} -t {{.IMAGE}}:{{.IMAGE_VERSION}} -f {{.DOCKERFILE}} .
+      - docker image build --build-arg VERSION={{.IMAGE_VERSION}} -t {{.IMAGE}}:{{.IMAGE_VERSION}} -f {{.DOCKERFILE}} {{.BUILD_CONTEXT | default "."}}
 
   _upload:
     internal: true

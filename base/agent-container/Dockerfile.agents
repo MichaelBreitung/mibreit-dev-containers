@@ -15,7 +15,7 @@ ARG OPENCODE_VERSION=2.5.0
 
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
-RUN apt-get update && apt-get install -y --no-install-recommends curl tar gzip unzip && \
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl tar gzip unzip && \
   rm -rf /var/lib/apt/lists/*
 
 RUN mkdir -p /out /tmp/nono && \
@@ -39,6 +39,7 @@ LABEL version="${VERSION}"
 # Coding tools, including curl for the internet access this agent is meant to have. No sudo, no ssh:
 # git talks HTTPS. Add language toolchains the project needs here, not at runtime (no root later).
 RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends \
+  ca-certificates \
   curl \
   git \
   ripgrep \
