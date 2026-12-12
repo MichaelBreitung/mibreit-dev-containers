@@ -59,10 +59,10 @@ RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-reco
   apt-get clean -y && \
   rm -rf /var/lib/apt/lists/*
 
-# Layout: real binary on PATH, the sandbox is the entrypoint. The wrapper must
-# not be named `opencode`: it execs "$@", so `opencode` would resolve to itself and nest nono endlessly.
-COPY --from=fetch /out/nono /out/opencode /usr/local/bin/
-COPY --chmod=0755 opencode-sandboxed.sh /usr/local/bin/agent-entrypoint
+# Layout: the real binary is off PATH and the wrapper is `opencode`, so every start goes through nono.
+COPY --from=fetch /out/nono /usr/local/bin/nono
+COPY --from=fetch /out/opencode /usr/local/libexec/opencode/opencode
+COPY --chmod=0755 opencode-sandboxed.sh /usr/local/bin/opencode
 
 # OpenCode config: owned by root and read-only, so the agent cannot change it. Modes are set by chmod,
 # not COPY --chmod: that also gave the new folder 0444, and OpenCode then skipped the unreadable config
@@ -82,11 +82,10 @@ RUN userdel -r ubuntu 2>/dev/null || true && \
 USER 1000:1000
 WORKDIR /workspace
 
-# Main process: OpenCode's server with web UI, inside nono through the entrypoint.
+# Main process: OpenCode's server with web UI, started through the sandboxing `opencode` wrapper.
 # Must listen on 0.0.0.0 inside the container; compose publishes it on the host's loopback only.
 # The console attaches to the same server: `docker exec -it agent-container opencode attach http://localhost:4096`
 ENV OPENCODE_PORT=4096
 EXPOSE 4096
-ENTRYPOINT ["/usr/local/bin/agent-entrypoint"]
 CMD ["sh", "-c", "exec opencode serve --hostname 0.0.0.0 --port \"$OPENCODE_PORT\""]
 

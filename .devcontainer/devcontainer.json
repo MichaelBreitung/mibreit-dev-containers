@@ -7,6 +7,9 @@
     "remoteUser": "developer",
     "updateRemoteUserUID": true,
     "postStartCommand": "git config --global --add safe.directory ${containerWorkspaceFolder}",
+    "portsAttributes": {
+        "4096": { "onAutoForward": "ignore" }
+    },
     "customizations": {
         "vscode": {
             "extensions": [

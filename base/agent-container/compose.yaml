@@ -22,7 +22,9 @@ services:
     pids_limit: 512
     mem_limit: 4g
     volumes:
-      - ./workspace:/workspace
+      - ${AGENT_WORKSPACE:-./workspace}:/workspace
+      # Shadows a .env in the workspace with /dev/null: the agent reads it as empty, writes go nowhere
+      - /dev/null:/workspace/.env:ro
       # OpenCode's login and sessions survive container rebuilds
       - opencode-home:/home/agent
     environment:
