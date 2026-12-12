@@ -9,7 +9,7 @@ The repository's own dev container is built on the latest published fullstack im
 |---|---|---|---|---|
 | fullstack | [base/Dockerfile.fullstack](base/Dockerfile.fullstack) | [mibreit/mibreit-fullstack](https://hub.docker.com/r/mibreit/mibreit-fullstack) | Fullstack development (Go, Node, Python, Kubernetes) | amd64, arm64 |
 | web | [base/Dockerfile.web](base/Dockerfile.web) | [mibreit/mibreit-homepage-builder](https://hub.docker.com/r/mibreit/mibreit-homepage-builder) | Building static homepages (PHP, Node, gulp, Lighthouse, Chrome) | amd64 only |
-| agents | [base/agent-container/Dockerfile.agents](base/agent-container/Dockerfile.agents) | [mibreit/mibreit-agent-container](https://hub.docker.com/r/mibreit/mibreit-agent-container) | Self-contained OpenCode agent container (OpenRouter + nono wrapper) | amd64 |
+| agents | [base/agent-container/Dockerfile.agents](base/agent-container/Dockerfile.agents) | [mibreit/mibreit-agent](https://hub.docker.com/r/mibreit/mibreit-agent) | Self-contained OpenCode agent container (OpenRouter + nono wrapper) | amd64 |
 
 The web image is amd64 only, because Google Chrome has no arm64 Linux build.
 
@@ -113,7 +113,7 @@ The tasks are defined in [taskfiles/Deploy.Taskfile.yaml](taskfiles/Deploy.Taskf
 |---|---|---|
 | `task deploy:build:fullstack` | `VERSION` | Builds `mibreit/mibreit-fullstack:VERSION` |
 | `task deploy:build:web` | `VERSION` | Builds `mibreit/mibreit-homepage-builder:VERSION` |
-| `task deploy:build:agents` | `VERSION` | Builds `mibreit/mibreit-agent-container:VERSION` |
+| `task deploy:build:agents` | `VERSION` | Builds `mibreit/mibreit-agent:VERSION` |
 | `task deploy:build:all` | `FULLSTACK_VERSION`, `WEB_VERSION`, `AGENTS_VERSION` | Builds all images |
 | `task deploy:upload:fullstack` | `VERSION` | Pushes `VERSION` and `latest` of the fullstack image |
 | `task deploy:upload:web` | `VERSION` | Pushes `VERSION` and `latest` of the web image |

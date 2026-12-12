@@ -84,7 +84,7 @@ WORKDIR /workspace
 
 # Main process: OpenCode's server with web UI, started through the sandboxing `opencode` wrapper.
 # Must listen on 0.0.0.0 inside the container; compose publishes it on the host's loopback only.
-# The console attaches to the same server: `docker exec -it agent-container opencode attach http://localhost:4096`
+# The console attaches to the same server: `docker exec -it agent opencode attach http://localhost:4096`
 ENV OPENCODE_PORT=4096
 EXPOSE 4096
 CMD ["sh", "-c", "exec opencode serve --hostname 0.0.0.0 --port \"$OPENCODE_PORT\""]

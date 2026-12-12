@@ -2,7 +2,7 @@
 # Installed as `opencode` on PATH. Runs the real OpenCode binary inside nono + Landlock, so the
 # server, `opencode attach` and every tool the agent starts are sandboxed. Fails closed: if nono
 # cannot apply the sandbox, it exits non-zero and OpenCode never runs unsandboxed.
-# `docker exec ... bash` is not sandboxed; start it as `docker exec -it agent-container opencode`.
+# `docker exec ... bash` is not sandboxed; start it as `docker exec -it agent opencode`.
 set -euo pipefail
 
 OPENCODE_BIN=/usr/local/libexec/opencode/opencode

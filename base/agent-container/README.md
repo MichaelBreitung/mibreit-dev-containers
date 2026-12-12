@@ -10,7 +10,7 @@ This setup targets hosts where Docker SBX is not available.
 
 | File | Purpose |
 |---|---|
-| `Dockerfile.agents` | Build recipe for `mibreit/mibreit-agent-container` |
+| `Dockerfile.agents` | Build recipe for `mibreit/mibreit-agent` |
 | `compose.yaml` | Local test harness for running and iterating the image |
 | `compose.git-readonly.yaml` | Override that mounts the workspace's `.git` read-only |
 | `start-agent.sh` | Loads `.env`, picks the compose files, runs `docker compose up -d` |
@@ -26,7 +26,7 @@ task deploy:build:agents VERSION=X.Y.Z
 task deploy:upload:agents VERSION=X.Y.Z
 ```
 
-The upload task pushes both `X.Y.Z` and `latest` for `mibreit/mibreit-agent-container`.
+The upload task pushes both `X.Y.Z` and `latest` for `mibreit/mibreit-agent`.
 
 ## Local Test Usage
 
@@ -34,7 +34,7 @@ Run inside this folder:
 
 ```bash
 ./start-agent.sh --build
-docker exec -it agent-container opencode attach http://localhost:4096
+docker exec -it agent opencode attach http://localhost:4096
 ```
 
 `start-agent.sh` reads `.env` (override with `ENV_FILE`), requires `OPENROUTER_API_KEY` and adds
@@ -51,8 +51,8 @@ If the host port is taken, check for a VS Code port forward of the same port; th
 
 | Variable | Default | Effect |
 |---|---|---|
-| `AGENT_IMAGE` | `mibreit/mibreit-agent-container:local` | Image tag used by compose |
-| `AGENT_CONTAINER_NAME` | `agent-container` | Container name |
+| `AGENT_IMAGE` | `mibreit/mibreit-agent:local` | Image tag used by compose |
+| `AGENT_CONTAINER_NAME` | `agent` | Container name |
 | `AGENT_WORKSPACE` | `./workspace` | Host folder mounted at `/workspace` |
 | `AGENT_ALLOW_WRITABLE_GIT` | unset | `1` lets the agent start with a writable `.git` |
 | `OPENCODE_WEB_PORT` | `4096` | Host loopback port for OpenCode serve |
@@ -81,7 +81,7 @@ apply the sandbox, nothing starts). The server, `opencode attach` and every tool
 - Network is open. The OpenRouter key is readable by the agent: use a budget-limited key.
 - Anything else under `/workspace` can be changed or deleted, including `.devcontainer/` and Taskfiles when the
   workspace is a shared project.
-- `docker exec ... bash` is not sandboxed by nono, only by the container limits. Use `docker exec -it agent-container opencode`.
+-- `docker exec ... bash` is not sandboxed by nono, only by the container limits. Use `docker exec -it agent opencode`.
 - Landlock needs a kernel with it: Docker Desktop on Windows 10 with WSL2 (kernel 5.15) gives Landlock V1, file
   rules only. Newer kernels add network and scoping rules, which this image does not use.
 - The kernel is shared with Docker Desktop/WSL2: this is container isolation, not a VM.

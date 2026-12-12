@@ -1,11 +1,11 @@
 # Local test harness for the agent image. The project is mounted from ./workspace to /workspace.
 services:
-  agent-container:
+  agent:
     build:
       context: .
       dockerfile: Dockerfile.agents
-    image: ${AGENT_IMAGE:-mibreit/mibreit-agent-container:local}
-    container_name: ${AGENT_CONTAINER_NAME:-agent-container}
+    image: ${AGENT_IMAGE:-mibreit/mibreit-agent:local}
+    container_name: ${AGENT_CONTAINER_NAME:-agent}
     init: true
     user: "1000:1000"
     cap_drop: [ALL]
