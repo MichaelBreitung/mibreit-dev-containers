@@ -7,7 +7,7 @@ re-installed; this file is preserved.
 Owned by the `onboarding` skill. Read it before the first task of a session.
 
 Builds and publishes the base images for development containers: `fullstack` (Go, Node, Python,
-Kubernetes), `web` (PHP, Node, gulp, Lighthouse, Chrome), and `agents`
+Kubernetes), `web` (PHP, Node, gulp, Lighthouse, Chrome), and `agent`
 (self-contained OpenCode agent container). The Dockerfiles live in `base/`, builds and uploads are
 Taskfiles, and the images go to Docker Hub (`mibreit/mibreit-fullstack`,
 `mibreit/mibreit-web`, `mibreit/mibreit-agent`). The repository's own dev

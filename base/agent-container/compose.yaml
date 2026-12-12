@@ -3,7 +3,7 @@ services:
   agent:
     build:
       context: .
-      dockerfile: Dockerfile.agents
+      dockerfile: Dockerfile.agent
     image: ${AGENT_IMAGE:-mibreit/mibreit-agent:local}
     container_name: ${AGENT_CONTAINER_NAME:-agent}
     init: true

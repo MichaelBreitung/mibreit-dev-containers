@@ -10,7 +10,7 @@ This setup targets hosts where Docker SBX is not available.
 
 | File | Purpose |
 |---|---|
-| `Dockerfile.agents` | Build recipe for `mibreit/mibreit-agent` |
+| `Dockerfile.agent` | Build recipe for `mibreit/mibreit-agent` |
 | `compose.yaml` | Local test harness for running and iterating the image |
 | `compose.git-readonly.yaml` | Override that mounts the workspace's `.git` read-only |
 | `start-agent.sh` | Loads `.env`, picks the compose files, runs `docker compose up -d` |
@@ -22,8 +22,8 @@ This setup targets hosts where Docker SBX is not available.
 From the repository root:
 
 ```bash
-task deploy:build:agents VERSION=X.Y.Z
-task deploy:upload:agents VERSION=X.Y.Z
+task deploy:build:agent VERSION=X.Y.Z
+task deploy:upload:agent VERSION=X.Y.Z
 ```
 
 The upload task pushes both `X.Y.Z` and `latest` for `mibreit/mibreit-agent`.
