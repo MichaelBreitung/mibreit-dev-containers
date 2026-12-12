@@ -14,8 +14,7 @@
               "redhat.vscode-yaml",
               "eamodio.gitlens",
               "streetsidesoftware.code-spell-checker",
-              "DavidAnson.vscode-markdownlint",
-              "openai.chatgpt"
+              "DavidAnson.vscode-markdownlint"
             ],
             "settings": {
                 "editor.tabSize": 2,

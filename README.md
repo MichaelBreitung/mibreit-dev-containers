@@ -9,6 +9,7 @@ The repository's own dev container is built on the latest published fullstack im
 |---|---|---|---|---|
 | fullstack | [base/Dockerfile.fullstack](base/Dockerfile.fullstack) | [mibreit/mibreit-fullstack](https://hub.docker.com/r/mibreit/mibreit-fullstack) | Fullstack development (Go, Node, Python, Kubernetes) | amd64, arm64 |
 | web | [base/Dockerfile.web](base/Dockerfile.web) | [mibreit/mibreit-homepage-builder](https://hub.docker.com/r/mibreit/mibreit-homepage-builder) | Building static homepages (PHP, Node, gulp, Lighthouse, Chrome) | amd64 only |
+| agent | [base/agent-container/Dockerfile.agent](base/agent-container/Dockerfile.agent) | [mibreit/mibreit-agent](https://hub.docker.com/r/mibreit/mibreit-agent) | Self-contained OpenCode agent container (OpenRouter + nono wrapper) | amd64 |
 
 The web image is amd64 only, because Google Chrome has no arm64 Linux build.
 
@@ -112,10 +113,12 @@ The tasks are defined in [taskfiles/Deploy.Taskfile.yaml](taskfiles/Deploy.Taskf
 |---|---|---|
 | `task deploy:build:fullstack` | `VERSION` | Builds `mibreit/mibreit-fullstack:VERSION` |
 | `task deploy:build:web` | `VERSION` | Builds `mibreit/mibreit-homepage-builder:VERSION` |
-| `task deploy:build:all` | `FULLSTACK_VERSION`, `WEB_VERSION` | Builds both images |
+| `task deploy:build:agent` | `VERSION` | Builds `mibreit/mibreit-agent:VERSION` |
+| `task deploy:build:all` | `FULLSTACK_VERSION`, `WEB_VERSION`, `AGENT_VERSION` | Builds all images |
 | `task deploy:upload:fullstack` | `VERSION` | Pushes `VERSION` and `latest` of the fullstack image |
 | `task deploy:upload:web` | `VERSION` | Pushes `VERSION` and `latest` of the web image |
-| `task deploy:upload:all` | `FULLSTACK_VERSION`, `WEB_VERSION` | Pushes both images |
+| `task deploy:upload:agent` | `VERSION` | Pushes `VERSION` and `latest` of the agent container image |
+| `task deploy:upload:all` | `FULLSTACK_VERSION`, `WEB_VERSION`, `AGENT_VERSION` | Pushes all images |
 
 Whenever new tools are required:
 
@@ -127,4 +130,4 @@ Whenever new tools are required:
 
 The images are versioned independently of each other.
 
-The registry paths are set as `FULLSTACK_IMAGE` and `WEB_IMAGE` in [taskfiles/Deploy.Taskfile.yaml](taskfiles/Deploy.Taskfile.yaml). To publish to your own registry, change them there.
+The registry paths are set as `FULLSTACK_IMAGE`, `WEB_IMAGE`, and `AGENT_IMAGE` in [taskfiles/Deploy.Taskfile.yaml](taskfiles/Deploy.Taskfile.yaml). To publish to your own registry, change them there.

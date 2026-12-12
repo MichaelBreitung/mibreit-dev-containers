@@ -1,0 +1,6 @@
+# Added by start-agent.sh when the workspace has a .git: the agent edits the files but cannot change
+# the repository (history, hooks, config). Landlock cannot express this, the mount does.
+services:
+  agent:
+    volumes:
+      - ${AGENT_WORKSPACE:-./workspace}/.git:/workspace/.git:ro

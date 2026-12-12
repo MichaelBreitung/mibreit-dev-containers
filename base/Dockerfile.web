@@ -17,7 +17,6 @@ ENV TASK_VERSION=v3.54.0
 ENV GULP_CLI_VERSION=3.1.0
 ENV LIGHTHOUSE_VERSION=13.5.0
 ENV LHCI_VERSION=0.15.1
-ENV CODEX_VERSION=0.172.0
 
 # Ubuntu 24.04 marks the system Python as "externally managed" (PEP 668).
 # This is a single-purpose container, so installing into the system Python is fine.
@@ -67,8 +66,8 @@ RUN pip3 install --no-cache-dir \
 RUN mkdir -p $NVM_DIR && curl -fsSo- https://raw.githubusercontent.com/nvm-sh/nvm/${NVM_VERSION}/install.sh | bash && \
   source $NVM_DIR/nvm.sh && \
   nvm install "$NODE_VERSION" && \
-  npm install -g gulp-cli@${GULP_CLI_VERSION} lighthouse@${LIGHTHOUSE_VERSION} @lhci/cli@${LHCI_VERSION} @openai/codex@${CODEX_VERSION} && \
-  for bin in node npm npx gulp lighthouse lhci codex; do \
+  npm install -g gulp-cli@${GULP_CLI_VERSION} lighthouse@${LIGHTHOUSE_VERSION} @lhci/cli@${LHCI_VERSION} && \
+  for bin in node npm npx gulp lighthouse lhci; do \
     ln -s $NVM_DIR/versions/node/$NODE_VERSION/bin/$bin /usr/local/bin/$bin; \
   done && \
   chmod -R a+rwX $NVM_DIR && \
@@ -88,22 +87,6 @@ RUN if [ "$(dpkg --print-architecture)" != "amd64" ]; then \
   echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/google-chrome.gpg] https://dl.google.com/linux/chrome/deb/ stable main" \
   > /etc/apt/sources.list.d/google-chrome.list && \
   apt-get update && apt-get install -y --no-install-recommends google-chrome-stable && \
-  apt-get clean -y && \
-  rm -rf /var/lib/apt/lists/*
-
-# Install Docker CLI with the buildx and compose plugins.
-# The engine itself is not needed: the host's Docker socket is mounted into the container.
-RUN install -m 0755 -d /etc/apt/keyrings && \
-  curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc && \
-  chmod a+r /etc/apt/keyrings/docker.asc
-
-RUN echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu \
-  $(. /etc/os-release && echo $VERSION_CODENAME) stable" | \
-  tee /etc/apt/sources.list.d/docker.list > /dev/null
-RUN apt-get update && apt-get install -y --no-install-recommends \
-  docker-ce-cli \
-  docker-buildx-plugin \
-  docker-compose-plugin && \
   apt-get clean -y && \
   rm -rf /var/lib/apt/lists/*
 

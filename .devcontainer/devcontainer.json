@@ -7,6 +7,9 @@
     "remoteUser": "developer",
     "updateRemoteUserUID": true,
     "postStartCommand": "git config --global --add safe.directory ${containerWorkspaceFolder}",
+    "portsAttributes": {
+        "4096": { "onAutoForward": "ignore" }
+    },
     "customizations": {
         "vscode": {
             "extensions": [
@@ -14,8 +17,7 @@
               "redhat.vscode-yaml",
               "eamodio.gitlens",
               "streetsidesoftware.code-spell-checker",
-              "DavidAnson.vscode-markdownlint",
-              "openai.chatgpt"
+              "DavidAnson.vscode-markdownlint"
             ],
             "settings": {
                 "editor.tabSize": 2,

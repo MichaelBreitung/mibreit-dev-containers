@@ -8,7 +8,7 @@ tasks:
   dev: 
     desc: Initialze the development environment
     cmds:
-      - task envfile
+      - task: envfile
  
   envfile:
     desc: Create an env file with OPENROUTER_BASE_URL and OPENROUTER_API_KEY variables
