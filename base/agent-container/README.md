@@ -34,7 +34,7 @@ Run inside this folder:
 
 ```bash
 ./start-agent.sh --build
-docker exec -it agent opencode attach http://localhost:4096
+docker exec -it agent opencode --server http://localhost:4096
 ```
 
 `start-agent.sh` reads `.env` (override with `ENV_FILE`), requires `OPENROUTER_API_KEY` and adds
@@ -67,7 +67,7 @@ Container: non-root user (uid 1000, no sudo), all capabilities dropped, `no-new-
 filesystem, default seccomp profile, PID and memory limits, port published on host loopback only.
 
 Inside it, `opencode` always runs under nono + Landlock (the real binary is not on `PATH`; if nono cannot
-apply the sandbox, nothing starts). The server, `opencode attach` and every tool the agent runs inherit it:
+apply the sandbox, nothing starts). The server, `opencode --server` and every tool the agent runs inherit it:
 
 - `/workspace`: read-write.
 - `/workspace/.git`, if present: read-only. Landlock grants are recursive, so a read-only folder inside a
@@ -75,13 +75,15 @@ apply the sandbox, nothing starts). The server, `opencode attach` and every tool
   refuses to start if `.git` is writable. The agent edits files, commit and push from outside. Mount your own
   project the same way: `-v /path/to/project/.git:/workspace/.git:ro`.
 - OpenCode's own state folders and `/tmp`: read-write. `/etc/opencode` (managed config): read-only.
+- Toolchains (`/usr/local/{nvm,go,cargo,rustup}`): read-only, so the agent can build but not change them.
+  Go, cargo and npm caches live in `~/.cache`, which is read-write.
 
 ## Limits
 
 - Network is open. The OpenRouter key is readable by the agent: use a budget-limited key.
 - Anything else under `/workspace` can be changed or deleted, including `.devcontainer/` and Taskfiles when the
   workspace is a shared project.
--- `docker exec ... bash` is not sandboxed by nono, only by the container limits. Use `docker exec -it agent opencode`.
+-- `docker exec ... bash` is not sandboxed by nono, only by the container limits. Use `docker exec -it agent opencode --server http://localhost:4096`.
 - Landlock needs a kernel with it: Docker Desktop on Windows 10 with WSL2 (kernel 5.15) gives Landlock V1, file
   rules only. Newer kernels add network and scoping rules, which this image does not use.
 - The kernel is shared with Docker Desktop/WSL2: this is container isolation, not a VM.

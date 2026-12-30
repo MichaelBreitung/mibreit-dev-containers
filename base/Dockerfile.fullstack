@@ -16,11 +16,12 @@ SHELL ["/bin/bash", "-c"]
 
 # Setting environment variables
 ENV NVM_DIR=/usr/local/nvm
-ENV NVM_VERSION=v0.40.8
-ENV NODE_VERSION=v24.21.0
-ENV GO_VERSION=1.27.1
+ENV NVM_VERSION=v0.42.0
+ENV NODE_VERSION=v24.24.0
+ENV GO_VERSION=1.27.5
+ENV RUST_VERSION=1.101.0
 ENV DELVE_VERSION=v1.27.2
-ENV TASK_VERSION=v3.54.0
+ENV TASK_VERSION=v3.55.0
 ENV KUBECTL_VERSION=v1.37.1
 ENV HELM_VERSION=3.22.0
 
@@ -90,6 +91,15 @@ ENV PATH="$PATH:/usr/local/go/bin"
 RUN GOBIN=/usr/local/bin GOPATH=/tmp/gopath GOCACHE=/tmp/gocache \
   go install github.com/go-delve/delve/cmd/dlv@${DELVE_VERSION} && \
   rm -rf /tmp/gopath /tmp/gocache
+
+# Install Rust with rustup. RUSTUP_HOME and CARGO_HOME are made writable for every user (like NVM_DIR),
+# so that other toolchains can be installed and the cargo registry cache works for any UID.
+ENV RUSTUP_HOME=/usr/local/rustup
+ENV CARGO_HOME=/usr/local/cargo
+ENV PATH="$PATH:/usr/local/cargo/bin"
+RUN curl --proto '=https' --tlsv1.2 -fsSL https://sh.rustup.rs | \
+  sh -s -- -y --no-modify-path --profile minimal --default-toolchain "$RUST_VERSION" -c clippy -c rustfmt && \
+  chmod -R a+rwX $RUSTUP_HOME $CARGO_HOME
 
 # Install Taskfile, plus its bash completion (loaded on demand by bash-completion)
 RUN sh -c "$(curl -fsSL https://taskfile.dev/install.sh)" -- -d -b /usr/local/bin ${TASK_VERSION} && \

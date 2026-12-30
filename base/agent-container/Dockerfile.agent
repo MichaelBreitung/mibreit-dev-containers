@@ -2,9 +2,21 @@
 # The container is the outer boundary (non-root, no capabilities, no sudo); nono + Landlock limits which
 # mounted folders OpenCode may read or write. `opencode` on PATH is a wrapper that always starts nono.
 
+# Toolchain versions: keep Node, Go and Task in line with Dockerfile.fullstack
+ARG NVM_VERSION=v0.42.0
+ARG NODE_VERSION=v24.24.0
+ARG GO_VERSION=1.27.1
+ARG TASK_VERSION=v3.55.0
+ARG RUST_VERSION=1.101.0
+
 FROM ubuntu:24.04 AS fetch
 
 ARG VERSION=dev
+ARG NVM_VERSION
+ARG NODE_VERSION
+ARG GO_VERSION
+ARG TASK_VERSION
+ARG RUST_VERSION
 
 ARG DEBIAN_FRONTEND=noninteractive
 ARG NONO_VERSION=0.83.0
@@ -29,18 +41,36 @@ RUN curl -fsSL https://opencode.ai/v2/install | VERSION="$OPENCODE_VERSION" bash
   find /root/.opencode -type f -name opencode -perm -u+x -exec install -m 0755 {} /out/opencode \; && \
   /out/opencode --version | tee /dev/stderr | grep -qF "$OPENCODE_VERSION"
 
+# Language toolchains are downloaded here, so the final image needs no curl.
+ENV NVM_DIR=/usr/local/nvm
+RUN mkdir -p $NVM_DIR && curl -fsSo- https://raw.githubusercontent.com/nvm-sh/nvm/${NVM_VERSION}/install.sh | bash && \
+  source $NVM_DIR/nvm.sh && \
+  nvm install "$NODE_VERSION"
+
+RUN ARCH="$(dpkg --print-architecture)" && \
+  curl -fsSL -o go.tar.gz "https://go.dev/dl/go${GO_VERSION}.linux-${ARCH}.tar.gz" && \
+  tar -C /usr/local -xzf go.tar.gz
+
+RUN sh -c "$(curl -fsSL https://taskfile.dev/install.sh)" -- -d -b /out ${TASK_VERSION}
+
+RUN curl --proto '=https' --tlsv1.2 -fsSL https://sh.rustup.rs | \
+  RUSTUP_HOME=/usr/local/rustup CARGO_HOME=/usr/local/cargo sh -s -- -y --no-modify-path --profile minimal \
+    --default-toolchain "$RUST_VERSION" -c clippy -c rustfmt
+
 FROM ubuntu:24.04
 
 ARG DEBIAN_FRONTEND=noninteractive
 ARG VERSION=dev
+ARG NODE_VERSION
+
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
 LABEL version="${VERSION}"
 
-# Coding tools, including curl for the internet access this agent is meant to have. No sudo, no ssh:
-# git talks HTTPS. Add language toolchains the project needs here, not at runtime (no root later).
+# Coding tools. No curl and no ssh, no sudo: OpenCode fetches web pages itself and git talks HTTPS.
+# Add language toolchains the project needs in the fetch stage, not at runtime (no root later).
 RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends \
   ca-certificates \
-  curl \
   git \
   ripgrep \
   fd-find \
@@ -52,12 +82,31 @@ RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-reco
   findutils \
   gawk \
   make \
+  build-essential \
   unzip \
   python3 \
   python3-venv && \
   ln -s /usr/bin/fdfind /usr/local/bin/fd && \
   apt-get clean -y && \
   rm -rf /var/lib/apt/lists/*
+
+# Toolchains are read-only under /usr/local; node/npm/npx are linked into /usr/local/bin like the other images
+ENV NVM_DIR=/usr/local/nvm RUSTUP_HOME=/usr/local/rustup
+COPY --from=fetch /usr/local/nvm /usr/local/nvm
+COPY --from=fetch /usr/local/go /usr/local/go
+COPY --from=fetch /usr/local/rustup /usr/local/rustup
+COPY --from=fetch /usr/local/cargo /usr/local/cargo
+COPY --from=fetch /out/task /usr/local/bin/task
+RUN for bin in node npm npx; do \
+    ln -s $NVM_DIR/versions/node/$NODE_VERSION/bin/$bin /usr/local/bin/$bin; \
+  done
+
+# The root filesystem is read-only and nono only allows ~/.cache, so package manager caches live there
+ENV PATH="$PATH:/usr/local/go/bin:/usr/local/cargo/bin" \
+  GOPATH=/home/agent/.cache/go \
+  GOCACHE=/home/agent/.cache/go-build \
+  CARGO_HOME=/home/agent/.cache/cargo \
+  npm_config_cache=/home/agent/.cache/npm
 
 # Layout: the real binary is off PATH and the wrapper is `opencode`, so every start goes through nono.
 COPY --from=fetch /out/nono /usr/local/bin/nono

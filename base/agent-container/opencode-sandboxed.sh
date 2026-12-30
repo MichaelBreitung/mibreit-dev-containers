@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Installed as `opencode` on PATH. Runs the real OpenCode binary inside nono + Landlock, so the
-# server, `opencode attach` and every tool the agent starts are sandboxed. Fails closed: if nono
+# server, `opencode --server` and every tool the agent starts are sandboxed. Fails closed: if nono
 # cannot apply the sandbox, it exits non-zero and OpenCode never runs unsandboxed.
-# `docker exec ... bash` is not sandboxed; start it as `docker exec -it agent opencode`.
+# `docker exec ... bash` is not sandboxed; start it as `docker exec -it agent opencode --server http://localhost:4096`.
 set -euo pipefail
 
 OPENCODE_BIN=/usr/local/libexec/opencode/opencode
@@ -28,6 +28,16 @@ OPENCODE_DIRS=(
 )
 mkdir -p "${OPENCODE_DIRS[@]}"
 
+# Language toolchains baked into the image: read-only, so the agent can run but not modify them.
+# rustup is needed too: rustc and cargo on PATH are rustup proxies that resolve the toolchain there.
+# Caches are redirected into ~/.cache by the image's environment (GOPATH, CARGO_HOME, npm_config_cache).
+TOOLCHAIN_DIRS=(
+  /usr/local/nvm
+  /usr/local/go
+  /usr/local/cargo
+  /usr/local/rustup
+)
+
 # OpenCode merges ~/.config/opencode/opencode.json over /etc/opencode (tested: an agent-written file
 # added a model). So the folder is read-only inside nono, and emptied on every start, before nono runs,
 # so nothing the volume kept from earlier runs survives.
@@ -41,6 +51,7 @@ exec nono run \
   --read-file "$OPENCODE_BIN" \
   --read "$OPENCODE_MANAGED_CONFIG_DIR" \
   --read "$USER_CONFIG_DIR" \
+  "${TOOLCHAIN_DIRS[@]/#/--read=}" \
   --allow "$WORKSPACE_DIR" \
   "${OPENCODE_DIRS[@]/#/--allow=}" \
   --allow /tmp \
