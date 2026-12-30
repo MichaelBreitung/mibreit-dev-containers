@@ -14,7 +14,7 @@ services:
     read_only: true
     tmpfs:
       # exec: OpenCode is a Bun binary and unpacks its TUI library to /tmp, then maps it as code.
-      # Docker's default noexec breaks the TUI (`attach`). nosuid and nodev stay.
+      # Docker's default noexec breaks the TUI (`opencode --server`). nosuid and nodev stay.
       - /tmp:exec,nosuid,nodev
     # Loopback only: the web UI gives full control over the agent, it must not be reachable from the network
     ports:

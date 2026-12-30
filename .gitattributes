@@ -1,0 +1,7 @@
+# Scripts and container build files run on Linux: CRLF breaks them (e.g. "env: 'bash\r': No such file")
+# eol=lf overrides core.autocrlf, so Windows checkouts keep LF
+*.sh text eol=lf
+Dockerfile* text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.json text eol=lf
